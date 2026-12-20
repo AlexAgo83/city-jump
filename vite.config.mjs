@@ -1,9 +1,11 @@
 import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
+import { optimizeModels } from "./scripts/optimize-models.mjs";
 
 const version = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")).version;
 
 export default defineConfig({
+  plugins: [optimizeModels()],
   define: {
     __APP_VERSION__: JSON.stringify(version),
   },
