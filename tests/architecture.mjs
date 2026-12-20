@@ -144,8 +144,11 @@ test("static hosting and asset cache keys stay diagnosable", async () => {
   assert.match(vite, /package\.json/);
   assert.match(vite, /__APP_VERSION__/);
   assert.match(buildings, /v=\$\{ASSET_VERSION\}/);
-  assert.match(kaiju, /v=\$\{ASSET_VERSION\}/);
-  assert.doesNotMatch(`${buildings}\n${kaiju}`, /(?:BUILDING|KAIJU)_ASSET_VERSION/);
+  assert.match(kaiju, /v=\$\{KAIJU_ASSET_VERSION\}/);
+  assert.match(assets, /KAIJU_ASSET_VERSION = .*__KAIJU_HASH__/);
+  for (const path of ["/buildings/*", "/vehicles/*", "/kaiju.glb"]) {
+    assert.ok(render.includes(`path: ${path}\n        name: Cache-Control\n        value: public, max-age=31536000, immutable`));
+  }
 });
 
 test("release deploy workflow keeps secrets out of templated shell", async () => {

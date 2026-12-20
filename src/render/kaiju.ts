@@ -10,7 +10,7 @@ import type { PBRMaterial } from "@babylonjs/core/Materials/PBR/pbrMaterial";
 
 import { KAIJU_ATTACK_SECONDS, type KaijuAssaultState } from "../sim/kaiju";
 import type { Vec3 } from "../sim/vec";
-import { ASSET_VERSION } from "./assets";
+import { KAIJU_ASSET_VERSION } from "./assets";
 import { SEA_LEVEL } from "../sim/heightmap";
 import { createSmokeMesh } from "./destructionEffects";
 
@@ -37,7 +37,7 @@ export function createKaijuRenderer(scene: Scene, shadows: ShadowGenerator) {
   let footsteps: { position: Vec3; at: number }[] = [];
   let lastStep = -1;
 
-  void SceneLoader.ImportMeshAsync("", "/", `kaiju.glb?v=${ASSET_VERSION}`, scene).then((result) => {
+  void SceneLoader.ImportMeshAsync("", "/", `kaiju.glb?v=${KAIJU_ASSET_VERSION}`, scene).then((result) => {
     if (disposed) {
       result.meshes[0]?.dispose(false, true);
       return;
