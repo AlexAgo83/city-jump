@@ -11,7 +11,7 @@
 
 **Draw a road. Watch a city appear along it.**
 
-### ▶ [Play it in your browser](https://city-jump.onrender.com/)
+### ▶ [Play it in your browser](https://city-jump.pages.dev/)
 
 No install, no account, no download. It runs on the page.
 
@@ -101,7 +101,7 @@ is chosen.
 
 ## Get started
 
-Open the [live demo](https://city-jump.onrender.com/). A `Demo` city is already in the load
+Open the [live demo](https://city-jump.pages.dev/). A `Demo` city is already in the load
 menu — the one in the screenshots above: 13,000 residents on day 41, on its seventeenth wave,
 framed where it was left. Load it to walk around a city that has been played, or press **New** to start
 your own on an empty island.
@@ -249,6 +249,17 @@ floor on `src/sim/`, the architecture and asset tests, the scenario harness, the
 types, and Logics validation. The browser interaction and visual suites run on demand, because
 GitHub's runners have no GPU.
 [`CONTRIBUTING.md`](CONTRIBUTING.md) has the full list and when to reach for each.
+
+## Deployment
+
+Production is on [Cloudflare Pages](https://city-jump.pages.dev/). The
+[Render site](https://city-jump.onrender.com/) also receives releases at its existing address.
+Publishing a GitHub release triggers both workflows for the release tag.
+
+To redeploy an existing tag, open GitHub **Actions**, select **Deploy Cloudflare Pages on
+release** or **Deploy Render on release**, choose **Run workflow** from `main`, and enter
+the tag (for example, `v0.5.11`) in `release_tag`. Run each workflow to redeploy both hosts.
+See the [static site release blueprint](docs/static-site-blueprint.md) for the full procedure.
 
 ## More
 
