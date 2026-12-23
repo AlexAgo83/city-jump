@@ -11,6 +11,7 @@ on:
         type: string
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
@@ -58,6 +59,21 @@ jobs:
             echo "package.json version $actual does not match $RELEASE_TAG."
             exit 1
           fi
+
+      - name: Verify CI on release commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SHA: ${{ steps.release.outputs.sha }}
+        run: |
+          set -euo pipefail
+
+          runs="$(gh run list --workflow ci.yml --commit "$RELEASE_SHA" --json conclusion,status,url --limit 20)"
+          success_url="$(jq -r '.[] | select(.status == "completed" and .conclusion == "success") | .url' <<< "$runs" | head -n 1)"
+          if [ -z "$success_url" ]; then
+            echo "A successful CI run is required before deploying ${RELEASE_SHA}."
+            exit 1
+          fi
+          echo "CI succeeded: $success_url"
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

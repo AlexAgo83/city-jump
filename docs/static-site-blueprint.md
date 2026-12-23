@@ -110,7 +110,7 @@ fix must serve the built `dist/` with the exact CSP from `render.yaml`.
 ## Deployment workflows
 
 - [Cloudflare Pages](../.github/workflows/cloudflare-pages-deploy.yml) checks the package
-  version against the tag, builds the tagged commit with `npm ci && npm run build`, and
+  version against the tag and successful CI on the tagged commit, builds the tagged commit with `npm ci && npm run build`, and
   uploads `dist/` to the `city-jump` Pages project on its production branch `main`.
   The action uses the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
   For tags such as `v0.5.11` that predate `public/_headers`, the workflow generates
