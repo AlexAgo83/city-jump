@@ -11,13 +11,13 @@
 > Indicators reviewed: 2026-09-04 17:03:45
 
 # AI Context
-- Summary: ci.yml pins actions/checkout@v4 while render-release-deploy.yml pins it by SHA, and the architecture test asserts the SHA pin only on the workflow that was already correct.
+- Summary: ci.yml pins actions/checkout@v4 while the former Render release workflow pins it by SHA, and the architecture test asserts the SHA pin only on the workflow that was already correct.
 - Keywords: action pinning, SHA pin, workflow directory, supply chain, architecture assertion
 - Use when: adding a workflow or a third-party action.
 - Skip when: dependency update bots, or changing what either workflow runs or when it triggers.
 
 # Problem
-- .github/workflows/ci.yml uses actions/checkout@v4; .github/workflows/render-release-deploy.yml pins the same action by SHA.
+- .github/workflows/ci.yml uses actions/checkout@v4; the former Render release workflow pins the same action by SHA.
 - tests/architecture.mjs asserts the SHA pin on the deploy workflow only, so the test enforces the stricter posture on the file that was already correct and says nothing about the other.
 
 # Scope

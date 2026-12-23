@@ -15,8 +15,7 @@
 - HUD styling lives in `src/ui/hud.css`, linked from `index.html`. Vite emits it as a
   fingerprinted `/assets/` stylesheet; keep `style-src 'self'` and avoid inline style blocks.
 - After editing the inline `<script>` in `index.html`, run `npm run csp:sync`.
-  It rewrites the script digest in `render.yaml`; an architecture test refuses a header
-  that has drifted.
+  It rewrites the script digest in `public/_headers`. An architecture test checks for drift.
 - When `tests/architecture.mjs` reports `app/app.ts` past its line ceiling, move the behavior out
   of the composition root (for example into `src/render/`) instead of raising the ceiling.
 - Deterministic simulation tests assert replay and semantic constraints (distances, counts), not
@@ -48,9 +47,9 @@ Before claiming release readiness, run `logics-manager release status`, then use
 Record the matching release evidence with `logics-manager release evidence add ...`.
 The order that works: version and changelog, `npm run ci` plus local `npm run test:e2e`, release
 commit and push, CI green for that exact SHA, tag, evidence commit pushed (evidence is bound to the
-tag and commit, so `release validate` fails before it), GitHub release, then check the public site
-serves the new hashed bundle: a green deploy can still serve the previous bundle until Render's
-cache catches up.
+tag and commit, so `release validate` fails before it), GitHub release, then check the Cloudflare
+Pages site serves the new hashed bundle. The cache can still serve the previous bundle after a
+successful deploy.
 
 Browser checks run locally through the shared dev-server wrapper:
 

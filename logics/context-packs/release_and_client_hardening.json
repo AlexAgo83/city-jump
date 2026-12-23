@@ -91,7 +91,7 @@
         "keywords": "template interpolation, env, shell injection, rev-parse refs/tags, SHA pinning",
         "skip when": "restructuring the release process or the tag convention, or touching ci.yml, which req_036 owns.",
         "summary": "The three later steps in the same file already pass values through env correctly, so this is an inconsistency rather than a house style -- in a job holding the deploy hook secret.",
-        "use when": "touching .github/workflows/render-release-deploy.yml."
+        "use when": "touching the former Render release workflow."
       },
       "kind": "backlog",
       "linked_refs": {

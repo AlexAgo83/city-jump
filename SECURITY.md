@@ -19,7 +19,7 @@ Do not include credentials, private data, or unrelated local files in a report.
 
 ## Current Security Model
 
-`city-jump` is a static client application deployed as files on Render's static hosting.
+`city-jump` is a static client application deployed as files on Cloudflare Pages.
 The production site is `index.html`, hashed assets, and GLB files served from `dist`.
 It has no backend, account system, server-side storage, telemetry, multiplayer, or remote
 asset upload. Player cities stay in the browser's `localStorage`; the browser receives no
@@ -28,7 +28,7 @@ project secrets.
 The main current surfaces are:
 
 - dependencies installed from npm and GLB assets loaded from `public/`;
-- the Render static site described by `render.yaml`;
+- the Cloudflare Pages static site with response headers defined in `public/_headers`;
 - local browser storage, which is editable by the player and must be treated as untrusted;
 - the `window.cityjump` debug API used by browser tests;
 - shared city links, whose review is recorded in

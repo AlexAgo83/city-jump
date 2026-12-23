@@ -252,13 +252,17 @@ GitHub's runners have no GPU.
 
 ## Deployment
 
-Production is on [Cloudflare Pages](https://city-jump.pages.dev/). The
-[Render site](https://city-jump.onrender.com/) also receives releases at its existing address.
-Publishing a GitHub release triggers both workflows for the release tag.
+Production runs exclusively on [Cloudflare Pages](https://city-jump.pages.dev/). The
+[legacy Render address](https://city-jump.onrender.com/) permanently redirects to Pages,
+and browsers preserve the `#city=` fragment on shared links.
 
-To redeploy an existing tag, open GitHub **Actions**, select **Deploy Cloudflare Pages on
-release** or **Deploy Render on release**, choose **Run workflow** from `main`, and enter
-the tag (for example, `v0.5.11`) in `release_tag`. Run each workflow to redeploy both hosts.
+Publishing a GitHub release triggers **Deploy Cloudflare Pages on release**, which checks
+the tag version and successful CI on that commit, then builds and publishes the tagged
+`dist/`. To redeploy a tag that contains `public/_headers`, open the same workflow in
+GitHub **Actions**, choose **Run workflow** from `main`, and enter the tag in `release_tag`.
+
+Edit response headers in [`public/_headers`](public/_headers). After changing the inline
+script in `index.html`, run `npm run csp:sync` to update its CSP digest there.
 See the [static site release blueprint](docs/static-site-blueprint.md) for the full procedure.
 
 ## More

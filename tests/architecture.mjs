@@ -79,26 +79,24 @@ function regexEscape(value) {
 
 test("HUD and CSP keep loaded city values out of HTML sinks", async () => {
   const hud = await readFile(new URL("ui/hud.ts", src), "utf8");
-  const render = await readFile(new URL("../render.yaml", import.meta.url), "utf8");
+  const headers = await readFile(new URL("../public/_headers", import.meta.url), "utf8");
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 
   assert.doesNotMatch(hud, /\.innerHTML\b/);
-  // JSON-quoted strings are valid YAML scalars even when the policy contains colon-space.
-  const policy = render.match(/name: Content-Security-Policy\n(?: *#.*\n)* *value: (.*)/)?.[1];
-  assert.equal(typeof JSON.parse(policy), "string");
+  const policy = headers.match(/^\/\*\n(?:[ \t]+[^\n]*\n)*?[ \t]+Content-Security-Policy: (.+)$/m)?.[1];
+  assert.ok(policy, "missing Content-Security-Policy under /* in public/_headers");
   execFileSync(process.execPath, ["scripts/csp-hashes.mjs", "--check"]);
-  assert.match(render, /Content-Security-Policy/);
-  assert.match(render, /default-src 'self'/);
-  assert.match(render, /img-src 'self' data: blob:;/, "embedded GLB textures need blob image URLs");
-  assert.match(render, /object-src 'none'/);
-  assert.match(render, /base-uri 'none'/);
-  assert.match(render, new RegExp(`script-src 'self' 'sha256-${regexEscape(inlineHash(html, "script"))}'`));
-  assert.match(render, /style-src 'self';/);
+  assert.match(policy, /default-src 'self'/);
+  assert.match(policy, /img-src 'self' data: blob:;/, "embedded GLB textures need blob image URLs");
+  assert.match(policy, /object-src 'none'/);
+  assert.match(policy, /base-uri 'none'/);
+  assert.match(policy, new RegExp(`script-src 'self' 'sha256-${regexEscape(inlineHash(html, "script"))}'`));
+  assert.match(policy, /style-src 'self';/);
   assert.doesNotMatch(html, /<style\b/i, "HUD styles must load from the same-origin stylesheet");
   assert.match(html, /<link rel="stylesheet" href="\/src\/ui\/hud\.css" \/>/);
   const css = await readFile(new URL("ui/hud.css", src), "utf8");
   assert.match(css, /#app\s*\{/);
-  assert.doesNotMatch(render, /style-src[^\\n]*'unsafe-inline'/);
+  assert.doesNotMatch(policy, /style-src[^;]*'unsafe-inline'/);
 });
 
 test("shared link threat model matches the decompression cap", async () => {
@@ -134,37 +132,35 @@ test("large source modules carry their reason", async () => {
 
 test("static hosting and asset cache keys stay diagnosable", async () => {
   const render = await readFile(new URL("../render.yaml", import.meta.url), "utf8");
+  const headers = await readFile(new URL("../public/_headers", import.meta.url), "utf8");
   const assets = await readFile(new URL("render/assets.ts", src), "utf8");
   const buildings = await readFile(new URL("render/buildings.ts", src), "utf8");
   const kaiju = await readFile(new URL("render/kaiju.ts", src), "utf8");
   const vite = await readFile(new URL("../vite.config.mjs", import.meta.url), "utf8");
 
   assert.doesNotMatch(render, /type:\s*rewrite/);
+  assert.doesNotMatch(render, /^\s*headers:/m);
   assert.match(assets, /package-derived query key/);
   assert.match(vite, /package\.json/);
   assert.match(vite, /__APP_VERSION__/);
   assert.match(buildings, /v=\$\{ASSET_VERSION\}/);
   assert.match(kaiju, /v=\$\{KAIJU_ASSET_VERSION\}/);
   assert.match(assets, /KAIJU_ASSET_VERSION = .*__KAIJU_HASH__/);
-  for (const path of ["/buildings/*", "/vehicles/*", "/kaiju.glb"]) {
-    assert.ok(render.includes(`path: ${path}\n        name: Cache-Control\n        value: public, max-age=31536000, immutable`));
+  for (const path of ["/assets/*", "/buildings/*", "/vehicles/*", "/kaiju.glb"]) {
+    assert.match(headers, new RegExp(`^${regexEscape(path)}\n  Cache-Control: public, max-age=31536000, immutable$`, "m"));
   }
 });
 
 test("release deploy workflow keeps secrets out of templated shell", async () => {
-  const workflow = await readFile(new URL("../.github/workflows/render-release-deploy.yml", import.meta.url), "utf8");
-  const runBlocks = workflow.match(/run: \|\n(?: {10}.*\n| {10}\n)+/g) ?? [];
+  const workflow = await readFile(new URL("../.github/workflows/cloudflare-pages-deploy.yml", import.meta.url), "utf8");
+  const runBlocks = workflow.match(/^ {8}run: [^\n]+(?:\n {10}[^\n]*)*/gm) ?? [];
 
   assert.equal(runBlocks.some((block) => block.includes("${{")), false);
   assert.match(workflow, /git rev-parse --verify "refs\/tags\/\$\{release_tag\}\^\{commit\}"/);
   assert.doesNotMatch(workflow, /git rev-list/);
-  assert.match(workflow, /RENDER_API_KEY: \$\{\{ secrets\.RENDER_API_KEY \}\}/);
-  assert.match(workflow, /RENDER_SERVICE_ID: \$\{\{ secrets\.RENDER_SERVICE_ID \}\}/);
-  assert.match(workflow, /RENDER_POLL_TIMEOUT_SECONDS: 900/);
-  assert.match(workflow, /RENDER_POLL_INTERVAL_SECONDS: 15/);
-  assert.match(workflow, /\/v1\/services\/\$\{RENDER_SERVICE_ID\}\/deploys\?limit=20/);
-  assert.match(workflow, /live\|deactivated/);
-  assert.match(workflow, /build_failed\|canceled/);
+  assert.match(workflow, /GH_TOKEN: \$\{\{ github\.token \}\}/);
+  assert.match(workflow, /apiToken: \$\{\{ secrets\.CLOUDFLARE_API_TOKEN \}\}/);
+  assert.match(workflow, /accountId: \$\{\{ secrets\.CLOUDFLARE_ACCOUNT_ID \}\}/);
 });
 
 test("something proposes to advance the pinned actions", async () => {

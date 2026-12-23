@@ -18,7 +18,7 @@
 
 # Problem
 - .github/workflows/ci.yml:3 has on: push with no branches filter plus on: pull_request, so every push to a pull request branch triggers two identical runs. The repo has a product brief named prod_003_ci_that_respects_a_limited_actions_budget.
-- There is no concurrency group, so superseded runs keep going; render-release-deploy.yml:17 already has the pattern to copy.
+- There is no concurrency group, so superseded runs keep going. Line 17 of the former Render release workflow already has the pattern to copy.
 - ci.yml:20 installs @grifhinz/logics-manager globally, uncached, and it is not in devDependencies. npm run ci -- which CONTRIBUTING.md:31 presents as the gate to run before a pull request -- therefore fails on a clean clone, and neither CONTRIBUTING.md nor LOGICS.md documents the global install.
 - Neither job sets timeout-minutes.
 

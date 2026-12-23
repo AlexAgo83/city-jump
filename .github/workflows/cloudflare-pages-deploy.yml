@@ -86,17 +86,7 @@ jobs:
           cache: npm
 
       - name: Build release
-        run: npm ci && npm run build
-
-      - name: Supply Pages headers for older tags
-        env:
-          WORKFLOW_SHA: ${{ github.workflow_sha }}
-        run: |
-          set -euo pipefail
-          # v0.5.11 predates public/_headers. Use the tagged Blueprint and its CSP.
-          if [ ! -f dist/_headers ]; then
-            git show "${WORKFLOW_SHA}:scripts/pages-headers.mjs" | node --input-type=module > dist/_headers
-          fi
+        run: npm ci && npm run build && cmp public/_headers dist/_headers
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
