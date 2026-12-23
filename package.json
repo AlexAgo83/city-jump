@@ -39,7 +39,7 @@
     "webgl"
   ],
   "author": "Alexandre Agostini",
-  "homepage": "https://city-jump.onrender.com/",
+  "homepage": "https://city-jump.pages.dev/",
   "license": "MIT",
   "engines": {
     "node": ">=22"

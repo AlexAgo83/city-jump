@@ -6,6 +6,7 @@
 > Related task: `task_013_implement_sharing_a_city_by_link`
 > Drivers: cost of operation, privacy of a player's work, keeping the deployment reviewable by one person
 > Reminder: Update status, linked refs, decision rationale, consequences, and follow-up work when you edit this doc.
+> Indicators reviewed: 2026-12-23 16:24:23
 
 # Overview
 city-jump ships as files on a CDN. Features are designed to fit that, rather than the deployment
@@ -14,7 +15,7 @@ being changed to fit a feature.
 ```mermaid
 flowchart LR
     Build[vite build] --> Files[Static files in dist]
-    Files --> CDN[Render static site]
+    Files --> CDN[Cloudflare Pages]
     CDN --> Browser[The player's browser]
     Browser --> Local[(localStorage)]
     Browser --> Link[Share link fragment]
@@ -24,7 +25,7 @@ flowchart LR
 ```
 
 # Context
-`render.yaml` declares `runtime: static` with `staticPublishPath: dist`: the whole application is
+Cloudflare Pages serves the production build from `dist/`. The whole application is
 `index.html`, hashed assets and the building GLBs. There is no backend, no database, no account
 system, no telemetry and no upload path. A player's cities live in their own `localStorage` and
 nowhere else.
@@ -64,5 +65,5 @@ a server, user data at rest, and an operational surface nobody has agreed to run
 - Related request: `req_011_share_a_city_as_a_link_that_needs_no_server`
 - Related backlog: `item_039_turn_a_city_into_a_link_sized_payload_and_read_one_back_safely`
 - Related task: `task_013_implement_sharing_a_city_by_link`
-- `render.yaml` -- the static site blueprint this records.
+- `docs/static-site-blueprint.md` -- the production hosting and release procedure.
 - `SECURITY.md` -- the threat-model review this decision defers to.

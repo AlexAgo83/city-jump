@@ -46,7 +46,7 @@
 - [x] Meaningful waves followed ADR 009: affected docs updated and the repo left commit-ready without automatic commits.
 
 # AC Traceability
-- request-AC1 -> This task. Proof: `.github/workflows/render-release-deploy.yml` passes release tags through `env:` and `tests/architecture.mjs` asserts no `${{ ... }}` template expression appears inside shell `run:` blocks.
+- request-AC1 -> This task. Proof: the former Render release workflow passes release tags through `env:` and `tests/architecture.mjs` asserts no `${{ ... }}` template expression appears inside shell `run:` blocks.
 - request-AC2 -> This task. Proof: release commit resolution now uses `git rev-parse --verify refs/tags/<tag>^{commit}`; `main` failed locally with `Needed a single revision` before any deploy step.
 - request-AC3 -> This task. Proof: Render deploy verification now polls `/v1/services/${RENDER_SERVICE_ID}/deploys?limit=20` for `RELEASE_SHA`, passes only `live`/`deactivated`, and fails `build_failed`/`canceled`/timeout; 0.4.0 release evidence records Render deploy `dep-dac1i8favr4c73b545a0` live on `b7f551cf25c63b13c2a624812496b5d02e2d9ad9`.
 - request-AC4 -> This task. Proof: `src/ui/hud.ts` no longer contains `.innerHTML`; HUD, ledger, and selection rows use node construction plus `textContent`/element properties, and `tests/architecture.mjs` asserts this.

@@ -83,7 +83,7 @@
 - docs/media/
 - scripts/shot.mjs
 - .github/workflows/ci.yml
-- .github/workflows/render-release-deploy.yml
+- the former Render release workflow
 
 # Backlog
 - `item_176_accept_a_run_block_that_omits_its_end_reason`

@@ -4,9 +4,9 @@ import { test } from "node:test";
 import { chromium, webkit } from "playwright";
 import { preview } from "vite";
 
-const config = await readFile(new URL("../../render.yaml", import.meta.url), "utf8");
-const policy = config.match(/^\s*value: "(default-src [^"]+)"$/m)?.[1];
-assert.ok(policy, "Render content security policy");
+const headers = await readFile(new URL("../../public/_headers", import.meta.url), "utf8");
+const policy = headers.match(/^[ \t]+Content-Security-Policy:[ \t]+([^\r\n]+)$/m)?.[1];
+assert.ok(policy, "Cloudflare Pages content security policy");
 
 test("optimized-models smoke", async (t) => {
   const server = await preview({

@@ -18,7 +18,7 @@
 
 # Problem
 - README.md:7 states 0.2.0, SECURITY.md:9 declares 0.2.x supported and the shipping 0.4.x line unsupported, and docs/static-site-blueprint.md:8 states version 0.2.0 and tag v0.2.0.
-- Following the blueprint produces a failed deploy, because .github/workflows/render-release-deploy.yml:55 requires the tag to match package.json.
+- Following the blueprint produces a failed deploy, because line 55 of the former Render release workflow requires the tag to match package.json.
 - Two releases have passed without these being updated, so a third manual correction would not hold.
 
 # Scope

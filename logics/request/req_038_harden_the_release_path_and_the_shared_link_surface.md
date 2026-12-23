@@ -23,8 +23,8 @@
 
 # Context
 - The deploy workflow is already well built and this request does not rewrite it. It resolves the tag to a SHA, checks package.json matches the tag, requires a green CI run on that exact SHA, has a concurrency group and minimal permissions. Three gaps sit around that good work.
-- render-release-deploy.yml:36 assigns release_tag from a raw ${{ }} interpolation, which the Actions template engine expands into the script body before bash sees it, in a job holding secrets.RENDER_DEPLOY_HOOK_URL. The later steps in the same file at :50, :64 and :79 all do it correctly through env:, so this is an inconsistency rather than a house style.
-- render-release-deploy.yml:43 resolves the tag with git rev-list, which accepts branches. Dispatching with main resolves to the branch tip and deploys unreleased HEAD, and the version check at :56 still passes because it reads package.json from that same SHA.
+- Line 36 of the former Render release workflow assigns release_tag from a raw ${{ }} interpolation, which the Actions template engine expands into the script body before bash sees it, in a job holding secrets.RENDER_DEPLOY_HOOK_URL. The later steps in the same file at :50, :64 and :79 all do it correctly through env:, so this is an inconsistency rather than a house style.
+- Line 43 of the former Render release workflow resolves the tag with git rev-list, which accepts branches. Dispatching with main resolves to the branch tip and deploys unreleased HEAD, and the version check at :56 still passes because it reads package.json from that same SHA.
 - The workflow POSTs the deploy hook at :94 and exits on the HTTP 200. Nothing polls the resulting deploy or checks which commit Render built. Whether that matters depends on whether Render honours the ref query parameter for a static site deploy hook, which is NOT verified -- confirm it before building anything. If it does not, all three verification steps upstream are advisory and this is the most important item in the chain.
 - There is no XSS today: streetName (src/sim/streets.ts:59) composes from a fixed word list, and city names go through textContent (src/ui/controls.ts:542). But src/ui/hud.ts builds eight fragments with interpolated innerHTML, including row("Street", info.street) at :187, and prod_007_a_city_you_can_point_at_and_name points at naming as a product direction. The day a street becomes nameable, that line is a vector fed by a shared link. Fix it while it is free.
 - docs/shared-link-threat-model.md covers the fragment cap, the decompression cap and parseCity, but says nothing about rendering what comes out. render.yaml sets HSTS, nosniff, Referrer-Policy, X-Frame-Options and Permissions-Policy but no CSP, and the app loads nothing cross-origin, so a CSP is near-zero friction.
@@ -51,7 +51,7 @@
 - Architecture decision(s): (none yet)
 
 # References
-- .github/workflows/render-release-deploy.yml
+- the former Render release workflow
 - render.yaml
 - src/ui/hud.ts
 - src/sim/streets.ts
