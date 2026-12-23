@@ -7,7 +7,8 @@ loads bundled JavaScript plus static GLB assets, so it does not need a server ru
 
 - Release version: `0.5.11`
 - Tag: `v0.5.11`
-- Live demo: <https://city-jump.onrender.com/>
+- Production (Cloudflare Pages): <https://city-jump.pages.dev/>
+- Render: <https://city-jump.onrender.com/>
 - Artifact directory: `dist/`
 
 ## Release procedure
@@ -27,9 +28,9 @@ invalidates the evidence it records -- which is how 0.5.1 ended up re-recording 
 6. Tag it `vx.y.z` once CI is green.
 7. Record `version_metadata`, `changelog`, `local_validation`, `git_push` and `ci` in one pass,
    every entry carrying the tagged commit. Commit and push that evidence.
-8. Publish the GitHub release. That is what triggers the Render deployment -- there is no separate
-   deploy step, and no deployment without a release.
-9. Verify the public site serves the new version, then record `github_release` and
+8. Publish the GitHub release. It triggers deployments to Cloudflare Pages and Render for
+   the tagged commit.
+9. Verify both sites serve the new version, then record `github_release` and
    `production_deployment`. Sample the site more than once: it sits behind a cache and can serve
    the previous `index.html` for a while after the deploy reports success.
 
@@ -49,65 +50,28 @@ the Vite production build. The deployable output is `dist/`.
 ## Static host contract
 
 - Serve `dist/index.html` for `/`.
-- Serve every file under `dist/assets/`, `dist/buildings/`, and the root icon/manifest/demo
-  files as immutable static assets.
+- Cache `/assets/*`, `/buildings/*`, `/vehicles/*` and `/kaiju.glb` as immutable for one year.
+- Set `Cache-Control: no-cache` on `/index.html` and `/site.webmanifest`.
 - Keep client-side storage enabled; named saves and autosave live in localStorage.
 - No server API, database, secret, or environment variable is required.
 
-## Render Blueprint
+## Host configuration
 
-`render.yaml` at the repository root defines the Render Static Site Blueprint:
+[`render.yaml`](../render.yaml) is the Render Static Site Blueprint. Vite copies
+[`public/_headers`](../public/_headers) to `dist/_headers`, where Cloudflare Pages reads
+it as [response header configuration](https://developers.cloudflare.com/pages/configuration/headers/).
+On Render, `_headers` is an ordinary static file containing only public header values.
+Render applies its header rules from the Blueprint.
 
-```yaml
-services:
-  - type: web
-    name: city-jump
-    runtime: static
-    autoDeploy: false
-    buildCommand: npm ci && npm run build
-    staticPublishPath: dist
-    pullRequestPreviewsEnabled: false
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
-    headers:
-      - path: /index.html
-        name: Cache-Control
-        value: no-cache
-      - path: /site.webmanifest
-        name: Cache-Control
-        value: no-cache
-      - path: /assets/*
-        name: Cache-Control
-        value: public, max-age=31536000, immutable
-      - path: /buildings/*
-        name: Cache-Control
-        value: public, max-age=31536000, immutable
-      - path: /*
-        name: Strict-Transport-Security
-        value: max-age=31536000; includeSubDomains
-      - path: /*
-        name: X-Content-Type-Options
-        value: nosniff
-      - path: /*
-        name: Referrer-Policy
-        value: strict-origin-when-cross-origin
-      - path: /*
-        name: X-Frame-Options
-        value: DENY
-      - path: /*
-        name: Permissions-Policy
-        value: geolocation=(), microphone=(), camera=(), interest-cohort=()
-```
+Keep the CSP value double-quoted in YAML because the policy contains colon-space sequences.
+After a header change in `render.yaml`, regenerate the Pages file with
+`node scripts/pages-headers.mjs > public/_headers`. If the inline script changes, run
+`npm run csp:sync` first to update the digest in `render.yaml`. The architecture tests
+check the digest and header parity. After deployment, check the actual response headers
+on both hosts. Pages redirects `/index.html` to `/`, so follow the redirect to inspect
+the served document's CSP.
 
-The CSP header value must stay double-quoted: the space after `data:` in
-`img-src 'self' data: blob:` makes an unquoted YAML scalar invalid. The architecture
-gate checks this quoting and the CSP digest updater. After a header change, verify
-the actual response header as well as the bundle version; a successful application
-deployment does not prove that the Blueprint synchronized.
-
-## CSP stylesheet deployment note
+## Render CSP stylesheet deployment note
 
 The CSP is declared in `render.yaml` as a Render Static Site response header, not in
 application code or middleware. On 2026-10-31, Chromium reproduced the production
@@ -143,20 +107,22 @@ For deployment, the operator must:
 Local preview does not apply Render headers automatically. Browser validation of this
 fix must serve the built `dist/` with the exact CSP from `render.yaml`.
 
-## Hook contract
+## Deployment workflows
 
-A release hook can stay small:
+- [Cloudflare Pages](../.github/workflows/cloudflare-pages-deploy.yml) checks the package
+  version against the tag, builds the tagged commit with `npm ci && npm run build`, and
+  uploads `dist/` to the `city-jump` Pages project on its production branch `main`.
+  The action uses the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
+  For tags such as `v0.5.11` that predate `public/_headers`, the workflow generates
+  `dist/_headers` from the tagged `render.yaml`.
+- [Render](../.github/workflows/render-release-deploy.yml) checks the package version and
+  successful CI on the tagged commit, then triggers the Render build using the
+  `RENDER_DEPLOY_HOOK_URL` repository secret.
 
-```bash
-npm ci
-npm run release:static
-tar -C dist -czf city-jump-v0.2.0-static.tar.gz .
-```
-
-Render deploys are triggered by `.github/workflows/render-release-deploy.yml` when a
-GitHub release is published. Store the Render hook in the GitHub secret
-`RENDER_DEPLOY_HOOK_URL`; keep the hook URL out of the repository because it contains
-the deploy key.
+To redeploy a tag, open GitHub **Actions**, select **Deploy Cloudflare Pages on release**
+or **Deploy Render on release**, and choose **Run workflow** from `main`. Enter the
+existing tag (for example, `v0.5.11`) in `release_tag` and start the run. Dispatch each
+workflow to redeploy both hosts.
 
 ## Manual smoke check
 
