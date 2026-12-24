@@ -5,8 +5,8 @@ loads bundled JavaScript plus static GLB assets, so it does not need a server ru
 
 ## Version
 
-- Release version: `0.5.11`
-- Tag: `v0.5.11`
+- Release version: `0.5.12`
+- Tag: `v0.5.12`
 - Production: <https://city-jump.pages.dev/>
 - Legacy address (permanent redirect to production): <https://city-jump.onrender.com/>
 - Artifact directory: `dist/`

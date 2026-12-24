@@ -11,6 +11,8 @@ Contract:
 
 Versions:
 
+- [`0.5.12`](CHANGELOGS_0_5_12.md)
+- [`0.5.11`](CHANGELOGS_0_5_11.md)
 - [`0.5.10`](CHANGELOGS_0_5_10.md)
 - [`0.5.9`](CHANGELOGS_0_5_9.md)
 - [`0.5.8`](CHANGELOGS_0_5_8.md)
